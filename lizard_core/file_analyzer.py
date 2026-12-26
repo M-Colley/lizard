@@ -60,7 +60,10 @@ def line_counter(tokens, reader):
     context.current_line = 1
     newline = 1
     for token in tokens:
-        if token != "\n":
+        if token.isspace() and token != "\n":
+            # The R and PL/SQL readers keep spaces, which are not code.
+            yield token
+        elif token != "\n":
             count = token.count('\n')
             context.current_line += count
             nloc = count + newline
@@ -78,8 +81,9 @@ def line_counter(tokens, reader):
 def token_counter(tokens, reader):
     context = reader.context
     for token in tokens:
-        context.fileinfo.token_count += 1
-        context.current_function.token_count += 1
+        if not token.isspace():
+            context.fileinfo.token_count += 1
+            context.current_function.token_count += 1
         yield token
 
 
